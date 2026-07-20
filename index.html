@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PŘEPRAVKA V0.37 ALPHA</title>
+    
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="manifest" href='manifest.json'>
+
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        body { font-family: Arial, sans-serif; padding: 15px; background: #032250; margin: 0; color: white; }
+        .header-title { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 2px; }
+        .subheader-title { text-align: center; font-size: 12px; margin-bottom: 20px; }
+        
+        .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        .nav button { padding: 15px; border: none; border-radius: 10px; background: #eee; font-weight: bold; cursor: pointer; }
+        .nav button.active { background: #007bff; color: white; }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        .card { background: #504c4c; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .link-btn { display: block; margin-top: 10px; padding: 15px; text-align: center; text-decoration: none; border-radius: 10px; color: white; cursor: pointer; border: none; width: 100%; font-weight: bold; box-sizing: border-box; }
+        input { width: 100%; padding: 12px; margin: 5px 0 15px 0; border-radius: 8px; border: none; box-sizing: border-box; }
+        #vysledek-hodin { margin-top: 10px; font-size: 1.2em; font-weight: bold; text-align: center; color: #fff; }
+        
+        .log-item { 
+            background: #666; 
+            padding: 10px;
+            margin-bottom: 5px; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            font-weight: bold;
+        }
+        .del-btn { background: #b91b1b; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">PŘEPRAVKA V0.37 ALPHA</div>
+    <div class="subheader-title">(Řidičův kapesní pomocník)</div>
+
+    <div class="nav">
+        <button id="btn-info" class="active" onclick="prepnout('info')">🏠 Info</button>
+        <button id="btn-vyhledat" onclick="prepnout('vyhledat')">🔍 Hledat</button>
+        <button id="btn-tankovani" onclick="prepnout('tankovani')">⛽ Kniha jízd</button>
+        <button id="btn-system" onclick="prepnout('system')">⚙️ Systém</button>
+        <button id="btn-prilety" onclick="prepnout('prilety')">✈️ Přílety</button>
+        <button id="btn-odlety" onclick="prepnout('odlety')">🛫 Odlety</button>
+        <button id="btn-hodinator" onclick="prepnout('hodinator')">⏱️ Hodinátor</button>
+    </div>
+
+    <div id="info" class="page active"><div class="card"><h3>APLIKACE PŘEPRAVKA</h3>
+        <p><b><p>Info:</p></b></p>
+        <p>RKP - Řidičův kapesní pomocník</p>
+        <p>Verze: 0.35 ALPHA</p>
+        <p>></p>
+        <p><b>Hledat -</b> Vyhledat let podle čísla na Googlu nebo přes FlightRadar (pokud letí živě).</p>
+        <p><b>Kniha jízd -</b> Možnost si jednoduše zapsat jízdu, abych ji pak přepsal do knihy jízd.</p>
+        <p><b>Systém -</b> Přesměrování do systému, abych nemusel otevírat aplikaci zvlášť.</p>
+        <p><b>Přílety/Odlety -</b> Přesměrování na odlety a přílety nejčastějších letišť.</p>
+        <p><b>Hodinátor -</b> Zadáš dva časy a ukáže ti to délku směny.</p>
+        <p>></p>
+    </div></div>
+    
+    <div id="hodinator" class="page">
+        <div class="card">
+            <h3>Hodinátor</h3>
+            <label>Začátek:</label>
+            <input type="time" id="start-time">
+            <label>Konec:</label>
+            <input type="time" id="end-time">
+            <button class="link-btn" style="background:#0e501d" onclick="spocitejHodiny()">Spočítat</button>
+            <div id="vysledek-hodin"></div>
+        </div>
+    </div>
+
+    <div id="prilety" class="page">
+        <div class="card"><h3>Přílety</h3>
+            <a class="link-btn" style="background:blue" href="https://www.prg.aero/#/prilety" target="_blank">Praha</a>
+            <a class="link-btn" style="background:rgb(6, 61, 6)" href="https://viennaairport.com/en/passengers/arrival__departure/arrivals" target="_blank">Vídeň</a>
+            <a class="link-btn" style="background:rgb(74, 116, 231)" href="https://www.krakowairport.pl/en/passenger/flights/destinations/arrivals/" target="_blank">Krakov</a>
+            <a class="link-btn" style="background:rgb(175, 57, 20)" href="https://www.katowice-airport.com/en/for-passengers/flight-board-online" target="_blank">Katovice</a>
+        </div>
+    </div>
+
+    <div id="odlety" class="page">
+        <div class="card"><h3>Odlety</h3>
+            <a class="link-btn" style="background:blue" href="https://www.prg.aero/#/odlety" target="_blank">Praha</a>
+            <a class="link-btn" style="background:rgb(6, 61, 6)" href="https://viennaairport.com/en/passengers/arrival__departure/departures" target="_blank">Vídeň</a>
+            <a class="link-btn" style="background:rgb(74, 116, 231)" href="https://www.krakowairport.pl/en/passenger/flights/destinations/departures" target="_blank">Krakov</a>
+            <a class="link-btn" style="background:rgb(175, 57, 20)" href="https://www.katowice-airport.com/en/for-passengers/flight-board-online" target="_blank">Katovice</a>
+        </div>
+    </div>
+
+    <div id="vyhledat" class="page">
+        <div class="card"><h3>Hledat let</h3>
+            <input type="text" id="cisloLetu" placeholder="Číslo letu...">
+            <button class="link-btn" style="background:#007bff" onclick="google()">Google</button>
+            <button class="link-btn" style="background:#ff4500" onclick="radar()">FlightRadar</button>
+        </div>
+    </div>
+
+    <div id="system" class="page">
+        <div class="card">
+            <h3>Systém</h3>
+            <p></p>
+            <a class="link-btn" style="background:#555;" href="https://system.prepravanaletiste.cz/admin/rides/" target="_blank">Otevřít Systém</a>
+        </div>
+    </div>
+
+    <div id="tankovani" class="page">
+        <div class="card">
+            <h3>Nové tankování</h3>
+            <input type="date" id="t-datum">
+            <input type="text" id="t-trasa" placeholder="Trasa...">
+            <input type="number" id="t-km" placeholder="Kilometry">
+            <input type="number" id="t-litry" placeholder="Litry">
+            <button class="link-btn" style="background:#0e501d" onclick="ulozitTankovani()">Uložit</button>
+        </div>
+        <div class="card">
+            <h3>Historie</h3>
+            <div id="historie"></div>
+            <button class="link-btn" style="background:#b91b1b; margin-top:20px" onclick="smazatVse()">Smazat vše</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('t-datum').valueAsDate = new Date();
+        let editovaneId = null;
+
+        function prepnout(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('btn-' + id).classList.add('active');
+        }
+
+        function spocitejHodiny() {
+            const start = document.getElementById('start-time').value;
+            const end = document.getElementById('end-time').value;
+            const vystup = document.getElementById('vysledek-hodin');
+
+            if (!start || !end) {
+                vystup.innerText = "Zadej oba časy";
+                return;
+            }
+
+            const [sH, sM] = start.split(':').map(Number);
+            const [eH, eM] = end.split(':').map(Number);
+
+            let rozdil = (eH * 60 + eM) - (sH * 60 + sM);
+            if (rozdil < 0) rozdil += 24 * 60;
+
+            const h = Math.floor(rozdil / 60);
+            const m = rozdil % 60;
+            vystup.innerText = `Celkem: ${h} hod. a ${m} min.`;
+        }
+
+        function pripravitKEditaci(id) {
+            let data = JSON.parse(localStorage.getItem('tankovani') || '[]');
+            let jizda = data.find(z => z.id === id);
+
+            document.getElementById('t-datum').value = jizda.datum;
+            document.getElementById('t-trasa').value = jizda.trasa;
+            document.getElementById('t-km').value = jizda.km;
+            document.getElementById('t-litry').value = jizda.litry;
+
+            editovaneId = id;
+            prepnout('tankovani'); // Přepne na kartu tankování
+            document.getElementById('t-trasa').focus();
+        }
+
+        function ulozitTankovani() {
+            let data = JSON.parse(localStorage.getItem('tankovani') || '[]');
+            
+            // Načte hodnoty z inputů
+            let novaJizda = {
+                id: editovaneId ? editovaneId : Date.now(), // Pokud edituje, zachová ID
+                trasa: document.getElementById('t-trasa').value,
+                datum: document.getElementById('t-datum').value,
+                km: document.getElementById('t-km').value,
+                litry: document.getElementById('t-litry').value
+            };
+
+            if (editovaneId) {
+                let index = data.findIndex(z => z.id === editovaneId);
+                data[index] = novaJizda;
+                editovaneId = null;
+            } else {
+                data.push(novaJizda);
+            }
+
+            localStorage.setItem('tankovani', JSON.stringify(data));
+            
+            // VYČIŠTĚNÍ POLÍČEK
+            document.getElementById('t-trasa').value = '';
+            document.getElementById('t-km').value = '';
+            document.getElementById('t-litry').value = '';
+            document.getElementById('t-datum').valueAsDate = new Date();
+            
+            nacistHistorii();
+        }
+
+        function nacistHistorii() {
+            let data = JSON.parse(localStorage.getItem('tankovani') || '[]');
+            data.sort((a, b) => new Date(b.datum) - new Date(a.datum));
+            
+            let hist = document.getElementById('historie');
+            hist.innerHTML = '';
+            
+            data.forEach((z) => {
+                let d = new Date(z.datum);
+                let ceskeDatum = `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
+                
+                hist.innerHTML += `<div class="log-item">
+                    <div style="width: 25%; text-align: left;">${ceskeDatum}</div>
+                    <div style="width: 40%; text-align: center;">${z.trasa}</div>
+                    <div style="width: 35%; text-align: right;">
+                        ${z.km} km <p>${z.litry} L</p>
+                        <button class="del-btn" style="background:#555" onclick="pripravitKEditaci(${z.id})">✎</button>
+                        <button class="del-btn" onclick="smazatJeden(${z.id})">X</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function smazatJeden(id) {
+            let data = JSON.parse(localStorage.getItem('tankovani') || '[]');
+            data = data.filter(z => z.id !== id);
+            localStorage.setItem('tankovani', JSON.stringify(data));
+            nacistHistorii();
+        }
+
+        function smazatVse() {
+            if(confirm('Opravdu smazat celou historii?')) {
+                localStorage.removeItem('tankovani');
+                nacistHistorii();
+            }
+        }
+
+        function radar() {
+            var c = document.getElementById('cisloLetu').value.trim();
+            if(c) window.open('https://www.flightradar24.com/data/flights/'+c.toLowerCase(), '_blank');
+        }
+        function google() {
+            var c = document.getElementById('cisloLetu').value.trim();
+            if(c) window.open('https://www.google.com/search?q=let+'+c, '_blank');
+        }
+        
+        nacistHistorii();
+    </script>
+</body>
+</html>

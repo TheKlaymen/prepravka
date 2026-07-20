@@ -1,0 +1,11 @@
+V 0.35 ALPHA
+-	Založen changelog
+
+V 0.36 ALPHA
+-	Přidáno řazení jízd podle data v záznamu (dřív se řadily chronologicky podle zadání)
+-	FIX: Jednotlivé mazání se muselo přepsat na id podle data zadání ne podle pozice v local-storage
+-	Přidána možnost upravit existující jízdy.
+-	FIX: Opravena chyba v zápisu dat. Místo dat se propsali prázdné hodnoty.
+
+V 0.37 ALPHA
+-	Přidán "Hodinátor" na výpočet hodin podle časů.
